@@ -5231,6 +5231,23 @@ public:
                          uint32_t timeout_ms = WALTER_MODEM_CMD_DEFAULT_TIMEOUT_MS);
 
   /**
+   * @brief Send data over a socket with a per-call attempt limit.
+   *
+   * The arguments match socketSend() above. The default overload uses
+   * WALTER_MODEM_DEFAULT_CMD_ATTEMPTS. Pass 1 here if sending the same bytes
+   * twice could corrupt a stream. A timeout after the data prompt does not
+   * tell the caller whether the peer received the data.
+   *
+   * @param[in] max_attempts Maximum number of attempts, including the first. Must be positive.
+   *
+   * @return In blocking mode, true on "OK". With a callback, true if the operation was
+   * accepted for processing or the callback already received an error.
+   */
+  static bool socketSend(int socket_id, uint8_t* buf, uint16_t buf_size, WalterModemRAI rai,
+                         WalterModemRsp* rsp, walterModemCb cb, void* args, uint32_t timeout_ms,
+                         uint8_t max_attempts);
+
+  /**
    * @brief This function listens for incoming socket connections.
    *
    * @deprecated This method is deprecated and will be removed in a future release.

@@ -238,6 +238,17 @@ bool WalterModem::socketClose(int socket_id, WalterModemRsp* rsp, walterModemCb 
 bool WalterModem::socketSend(int socket_id, uint8_t* buf, uint16_t buf_size, WalterModemRAI rai,
                              WalterModemRsp* rsp, walterModemCb cb, void* args, uint32_t timeout_ms)
 {
+  return socketSend(socket_id, buf, buf_size, rai, rsp, cb, args, timeout_ms,
+                    WALTER_MODEM_DEFAULT_CMD_ATTEMPTS);
+}
+
+bool WalterModem::socketSend(int socket_id, uint8_t* buf, uint16_t buf_size, WalterModemRAI rai,
+                             WalterModemRsp* rsp, walterModemCb cb, void* args,
+                             uint32_t timeout_ms, uint8_t max_attempts)
+{
+  if(max_attempts == 0) {
+    _returnState(WALTER_MODEM_STATE_ERROR);
+  }
 
   WalterModemSocket* sock = _socketGet(socket_id);
   if(sock == NULL) {
@@ -246,7 +257,7 @@ bool WalterModem::socketSend(int socket_id, uint8_t* buf, uint16_t buf_size, Wal
 
   _runCmd(arr("AT+SQNSSENDEXT=", _digitStr(socket_id), ",", _atNum(buf_size), ",", _digitStr(rai)),
           "OK", rsp, cb, args, timeout_ms, NULL, NULL, WALTER_MODEM_CMD_TYPE_DATA_TX_WAIT, buf,
-          buf_size);
+          buf_size, NULL, max_attempts);
   _returnAfterReply();
 }
 
