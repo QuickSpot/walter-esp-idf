@@ -1074,11 +1074,11 @@ size_t WalterModem::_uartRead(uint8_t* buf, int readSize, bool tryHard)
 
 #ifdef ARDUINO
   do {
-    totalBytesRead += _uart->readBytes(buf, readSize - totalBytesRead);
+    totalBytesRead += _uart->readBytes(buf + totalBytesRead, readSize - totalBytesRead);
   } while(tryHard && totalBytesRead < readSize);
 #else
   do {
-    int bytesRead = uart_read_bytes(_uartNo, buf, readSize - totalBytesRead,
+    int bytesRead = uart_read_bytes(_uartNo, buf + totalBytesRead, readSize - totalBytesRead,
                                     WALTER_MODEM_CMD_DEFAULT_TIMEOUT_TICKS);
     if(bytesRead < 0) {
       break;
